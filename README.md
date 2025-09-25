@@ -2,9 +2,9 @@
 
 ### Commandline Argument Parser (C++17)
 
-Attempt at making a commandline argument parser (the code is a mess rn)
+A poor attempt at making a commandline argument parser (the code is a mess rn)
 
-yeah dont bully me
+yeah im not maintaining this one
 
 ### Usage 
 ```sh
