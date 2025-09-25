@@ -128,8 +128,8 @@ struct ArgParser {
 
   // Gets a guaranteed argument (vector)
   template <typename T> std::vector<T> get_many(const std::string &arg) {
-    if (arg.empty()) return static_cast<T>(NULL);
-    if (!cfg_map.count(arg)) return static_cast<T>(NULL);
+    if (arg.empty()) return {};
+    if (!cfg_map.count(arg)) return {};
     std::vector<T> values{};
     int cfg_idx = cfg_map[arg];
     for (const auto &data : data_map[cfg_idx]) {

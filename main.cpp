@@ -31,7 +31,7 @@ int main(int argc, char **argv) {
 
   int arg1              = myParser.get<int>("arg1");
   std::string arg2      = *myParser.get_maybe<std::string>("arg2");
-  std::vector<int> arg3 = *myParser.get_many_maybe<int>("arg3");
+  std::vector<int> arg3 = myParser.get_many<int>("arg3");
   std::vector<int> arg4 = *myParser.get_many_maybe<int>("arg4");
   std::vector<int> arg5 = *myParser.get_many_maybe<int>("arg5");
 
