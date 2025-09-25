@@ -3,8 +3,13 @@
 
 #include "utils/argconfig.h"
 #include "utils/argparser.h"
+#include "utils/timer.h"
 
 int main(int argc, char **argv) {
+  // Timer to see how long the program runs.
+  Timer::Timer timer {};
+  
+  // Start constructing the ArgParser
   ArgParser myParser("program description");
   myParser.add_argument({"-a", "--arg1"}, ArgConfig().help("this is first arg").required(true));
   myParser.add_argument({"-b", "--arg2"},
@@ -60,6 +65,9 @@ int main(int argc, char **argv) {
     std::cout << i << " ";
   }
   std::cout << "| " << typeid(arg5).name() << std::endl;
+
+  const double elapsed_time = timer.elapsed();
+  std::cout << "Elapsed time: " << elapsed_time << "s" << std::endl;
 
   return 0;
 }
