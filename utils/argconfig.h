@@ -42,10 +42,10 @@ struct ArgConfig {
   }
 
   // Getters
-  std::vector<std::string> get_opts() { return m_options; }
-  std::string get_default_val() { return m_default_val; }
-  std::string get_help() { return m_help; }
-  char get_quantifier() { return m_quantifier; }
-  int get_nargs() { return m_nargs; }
-  bool get_required() { return m_required; }
+  std::vector<std::string> get_opts() const { return m_options; }
+  std::string get_default_val() const { return m_default_val; }
+  std::string get_help() const { return m_help; }
+  char get_quantifier() const { return m_quantifier; }
+  int get_nargs() const { return m_nargs; }
+  bool get_required() const { return m_required; }
 };

@@ -5,9 +5,7 @@
 #include <optional>
 #include <sstream>
 #include <string>
-#include <type_traits>
 #include <vector>
-#include <fstream>
 
 #include "argconfig.h"
 
@@ -37,28 +35,28 @@ struct ArgParser {
   }
 
   // Returns true if all ArgConfigs that were required are present in the list of args.
-  bool check_req() {
-    for (auto &[key, value] : req_map) {
+  [[nodiscard]] bool check_req() const {
+    for (const auto &[key, value] : req_map) {
       if (arg_cfgs[key].get_required() && !value) { return false; }
     }
     return true;
   }
 
   // Parser
-  void parse(int argc, char **argv) {
+  void parse(const int &argc, char **argv) {
     int i = 1;
     while (i < argc) {
-      std::string opt = argv[i];
+      const std::string opt = argv[i];
       if (!cfg_map.count(opt)) {
         printf("the first argument should be an opt\n");
         return;
       }
-      size_t cfg_idx   = cfg_map[opt];
-      ArgConfig cfg    = arg_cfgs[cfg_idx];
-      req_map[cfg_idx] = true;
+      const size_t cfg_idx = cfg_map[opt];
+      const ArgConfig cfg  = arg_cfgs[cfg_idx];
+      req_map[cfg_idx]     = true;
 
       // Checks the quantifier for the current ArgConfig
-      char quantifier = cfg.get_quantifier();
+      const char quantifier = cfg.get_quantifier();
       // Data for said opt
       std::vector<std::string> result{};
       switch (quantifier) {
@@ -71,7 +69,7 @@ struct ArgParser {
           i++;
         }
         // Verify that we have at least 1 argument.
-        if (result.size() < 1) { throw std::runtime_error("Expected one or more arguments, but got none.\n"); }
+        if (result.size() < 1) { throw std::runtime_error("Expected one or more arguments, but got none instead.\n"); }
         data_map[cfg_idx] = result;
         result            = {};
         break;
@@ -116,10 +114,11 @@ struct ArgParser {
   }
 
   // Gets a guaranteed argument
-  template <typename T> T get(const std::string &arg) {
-    if (arg.empty()) return static_cast<T>(NULL);
-    if (!cfg_map.count(arg)) return static_cast<T>(NULL);
-    int cfg_idx = cfg_map[arg];
+  template <typename T> T get(const std::string &opt) {
+    if (opt.empty())
+      throw std::runtime_error("no opt was passed when one was expected (check if your opt has a quantifier).\n");
+    if (!cfg_map.count(opt)) throw std::runtime_error("opt <" + opt + "> does not exist. \n");
+    int cfg_idx = cfg_map[opt];
     std::stringstream ss(data_map[cfg_idx][0]);
     T val;
     ss >> val;
@@ -127,11 +126,13 @@ struct ArgParser {
   }
 
   // Gets a guaranteed argument (vector)
-  template <typename T> std::vector<T> get_many(const std::string &arg) {
-    if (arg.empty()) return {};
-    if (!cfg_map.count(arg)) return {};
+  template <typename T> std::vector<T> get_many(const std::string &opt) {
+    if (opt.empty())
+      throw std::runtime_error("no opt was passed when at least one was expected (check if your opt is of quantifier "
+                               "'+' or specifies nargs).\n");
+    if (!cfg_map.count(opt)) throw std::runtime_error("opt <" + opt + "> does not exist. \n");
     std::vector<T> values{};
-    int cfg_idx = cfg_map[arg];
+    int cfg_idx = cfg_map[opt];
     for (const auto &data : data_map[cfg_idx]) {
       std::stringstream ss(data);
       T val;
@@ -142,10 +143,10 @@ struct ArgParser {
   }
 
   // Gets an optional argument
-  template <typename T> std::optional<T> get_maybe(const std::string &arg) {
-    if (arg.empty()) return std::nullopt;
-    if (!cfg_map.count(arg)) return std::nullopt;
-    int cfg_idx = cfg_map[arg];
+  template <typename T> std::optional<T> get_maybe(const std::string &opt) {
+    if (opt.empty()) return std::nullopt;
+    if (!cfg_map.count(opt)) return std::nullopt;
+    int cfg_idx = cfg_map[opt];
     std::stringstream ss(data_map[cfg_idx][0]);
     T val;
     ss >> val;
@@ -153,11 +154,11 @@ struct ArgParser {
   }
 
   // Gets an optional argument (vector)
-  template <typename T> std::optional<std::vector<T>> get_many_maybe(const std::string &arg) {
-    if (arg.empty()) return std::nullopt;
-    if (!cfg_map.count(arg)) return std::nullopt;
+  template <typename T> std::optional<std::vector<T>> get_many_maybe(const std::string &opt) {
+    if (opt.empty()) return std::nullopt;
+    if (!cfg_map.count(opt)) return std::nullopt;
     std::vector<T> values{};
-    int cfg_idx = cfg_map[arg];
+    int cfg_idx = cfg_map[opt];
     for (const auto &data : data_map[cfg_idx]) {
       std::stringstream ss(data);
       T val;
@@ -171,5 +172,5 @@ struct ArgParser {
   ArgParser(const std::string &desc) : m_desc(desc) {}
 
   // Getters
-  std::string description() { return m_desc; }
+  [[nodiscard]] std::string description() const { return m_desc; }
 };
