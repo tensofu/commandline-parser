@@ -17,7 +17,7 @@ int main(int argc, char **argv) {
 
   // print for debug
   printf("\nProgram Description: %s \n", myParser.description().c_str());
-  for (auto &cfg : myParser.arg_cfgs) {
+  for (const auto &cfg : myParser.arg_cfgs) {
     printf("opts: ");
     for (const auto &opt : cfg.get_opts())
       printf("%s ", opt.c_str());
@@ -29,11 +29,11 @@ int main(int argc, char **argv) {
   }
   printf("\n");
 
-  int arg1              = myParser.get<int>("arg1");
-  std::string arg2      = *myParser.get_maybe<std::string>("arg2");
-  std::vector<int> arg3 = myParser.get_many<int>("arg3");
-  std::vector<int> arg4 = *myParser.get_many_maybe<int>("arg4");
-  std::vector<int> arg5 = *myParser.get_many_maybe<int>("arg5");
+  const int arg1              = myParser.get<int>("arg1");
+  const std::string arg2      = *myParser.get_maybe<std::string>("arg2");
+  const std::vector<int> arg3 = myParser.get_many<int>("arg3");
+  const std::vector<int> arg4 = *myParser.get_many_maybe<int>("arg4");
+  const std::vector<int> arg5 = *myParser.get_many_maybe<int>("arg5");
 
   // printing
   // Print out the values and their type

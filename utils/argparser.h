@@ -6,6 +6,7 @@
 #include <sstream>
 #include <string>
 #include <vector>
+#include <string_view>
 
 #include "argconfig.h"
 
@@ -43,7 +44,7 @@ struct ArgParser {
   }
 
   // Parser
-  void parse(const int &argc, char **argv) {
+  void parse(const int &argc, const char* const* argv) {
     int i = 1;
     while (i < argc) {
       const std::string opt = argv[i];
